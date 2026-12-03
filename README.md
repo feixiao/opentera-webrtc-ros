@@ -1,36 +1,36 @@
 # opentera-webrtc-ros
 
-Welcome to the opentera-webrtc-ros project. The goal of the project is to provide useful ROS nodes to stream audio/video/data through Google's WebRTC library wrapped in [opentera-webrtc](https://github.com/introlab/opentera-webrtc). Wrappers are written in C++ and Python and are compatible with ROS2 (Humble) at the moment. Support for ROS1 (Noetic) is in the [`ros1`](https://github.com/introlab/opentera-webrtc-ros/tree/ros1) branch. We use the [signaling server](https://github.com/introlab/opentera-webrtc/tree/main/signaling-server) implementation provided by opentera-webrtc.
+欢迎使用 opentera-webrtc-ros 项目。该项目的目标是通过封装在 [opentera-webrtc](https://github.com/introlab/opentera-webrtc) 中的 Google WebRTC 库，提供有用的 ROS 节点来流式传输音频/视频/数据。封装代码使用 C++ 和 Python 编写，目前兼容 ROS2 (Humble)。ROS1 (Noetic) 的支持位于 [`ros1`](https://github.com/introlab/opentera-webrtc-ros/tree/ros1) 分支。我们使用 opentera-webrtc 提供的[信令服务器](https://github.com/introlab/opentera-webrtc/tree/main/signaling-server)实现。
 
-Here are the key features:
+以下是项目的关键功能：
 
-* [ROS Messages](opentera_webrtc_ros_msgs) adding compatibility with ROS and [OpenTera protobuf protocol](https://github.com/introlab/opentera_messages) used in [opentera-teleop-service](https://github.com/introlab/opentera-teleop-service).
+* [ROS 消息](opentera_webrtc_ros_msgs) 增加与 ROS 和 [OpenTera 协议缓冲区协议](https://github.com/introlab/opentera_messages) 的兼容性，后者用于 [opentera-teleop-service](https://github.com/introlab/opentera-teleop-service)。
 
-* [ROS Streaming nodes](opentera_webrtc_ros/README.md) capable of sending / receiving audio, video and data from WebRTC streams.
+* [ROS 流媒体节点](opentera_webrtc_ros/README.md) 能够发送/接收来自 WebRTC 流的音频、视频和数据。
 
-* Teleoperation with a [opentera-webrtc-teleop-frontend](https://github.com/introlab/opentera-webrtc-teleop-frontend) sending and receiving robot commands from the WebRTC data chanel in JSON format. We hope to be compatible with [rosbridge_suite](https://github.com/RobotWebTools/rosbridge_suite) in the future.
+* 使用 [opentera-webrtc-teleop-frontend](https://github.com/introlab/opentera-webrtc-teleop-frontend) 进行遥操作，通过 WebRTC 数据通道以 JSON 格式发送和接收机器人指令。我们希望将来能与 [rosbridge_suite](https://github.com/RobotWebTools/rosbridge_suite) 兼容。
 
-* Map-based 2D/3D teleoperation using [RTAB-Map ROS](https://github.com/introlab/rtabmap_ros). Generated floor maps are streamed like a 2D image for simplicity at the moment by the [map_image_generator](map_image_generator) node.
+* 基于地图的 2D/3D 遥操作，使用 [RTAB-Map ROS](https://github.com/introlab/rtabmap_ros)。生成的楼层地图目前以 2D 图像的形式进行流式传输，通过 [map_image_generator](map_image_generator) 节点实现。
 
-* Sound Source Localization / Tracking / Separation using [ODAS ROS](https://github.com/introlab/odas_ros).
+* 使用 [ODAS ROS](https://github.com/introlab/odas_ros) 进行声源定位/跟踪/分离。
 
-* [Stand alone demonstrations](opentera_webrtc_demos/README.md) with simulated robot in Gazebo.
+* 使用 Gazebo 模拟机器人的[独立演示](opentera_webrtc_demos/README.md)。
 
-* [Robot side front-end (Qt)](opentera_webrtc_robot_gui/README.md) to display call information and remote user interaction.
+* [机器人端前端 (Qt)](opentera_webrtc_robot_gui/README.md)，用于显示呼叫信息和远程用户交互。
 
-* [OpenTera client](opentera_client_ros/README.md) basic implementation to act as a connected "device" that can receive calls from the OpenTera microservice cloud. A prototype web service (portal) is available in the [opentera-teleop-service](https://github.com/introlab/opentera-teleop-service) project.
+* [OpenTera 客户端](opentera_client_ros/README.md) 基本实现，作为一个已连接的"设备"，可以接收来自 OpenTera 微服务云端的呼叫。在 [opentera-teleop-service](https://github.com/introlab/opentera-teleop-service) 项目中提供了可用的原型 Web 服务（门户）。
 
-> Note: This project is under developement. Any contribution or suggestion is welcome. Please use GitHub's [Issues](https://github.com/introlab/opentera-webrtc-ros/issues) system for questions or bug reports.
+> 注意：本项目仍在开发中。欢迎任何贡献或建议。请使用 GitHub 的 [Issues](https://github.com/introlab/opentera-webrtc-ros/issues) 系统提出问题或Bug报告。
 
-## License
+## 许可证
 
-By default, libwebrtc is built with non-free codecs. See [opentera-webrtc](https://github.com/introlab/opentera-webrtc#license) to build without them.
+默认情况下，libwebrtc 使用非自由编解码器进行构建。参见 [opentera-webrtc](https://github.com/introlab/opentera-webrtc#license) 以不使用它们进行构建。
 
-The project is licensed with:
+本项目使用以下许可证：
 
 * [Apache License, Version 2.0](LICENSE)
 
-## Authors
+## 作者
 
 * Cédric Godin (@godced)
 * Marc-Antoine Maheux (@mamaheux)
@@ -40,49 +40,49 @@ The project is licensed with:
 * Philippe Warren (@philippewarren)
 * Ian-Mathieu Joly (@joli-1801)
 
-## Dependencies / Requirements
+## 依赖项 / 要求
 
-The procedure is written for Ubuntu 22.04 using ROS2 Humble. We assume ROS is already installed. If not, follow the [ROS2 Humble Installation Instructions](https://docs.ros.org/en/humble/Installation/Ubuntu-Install-Debians.html) first. A more recent CMake than the default on Ubunuttu 22.04 is required. If the installed CMake version is 3.22, follow the [CMake Installation Instructions](https://apt.kitware.com/). The following packages must also be installed :
+本流程针对使用 ROS2 Humble 的 Ubuntu 22.04 编写。我们假设 ROS 已经安装。如果没有，请先遵循 [ROS2 Humble 安装指南](https://docs.ros.org/en/humble/Installation/Ubuntu-Install-Debians.html)。需要比 Ubuntu 22.04 默认版本更新的 CMake。如果安装的 CMake 版本为 3.22，请遵循 [CMake 安装指南](https://apt.kitware.com/)。还必须安装以下软件包：
 
 ```bash
-# utilities
+# 工具
 sudo apt install unzip rsync ros-dev-tools
 
-# opentera-webrtc-ros packages
+# opentera-webrtc-ros 软件包
 sudo apt install ros-humble-camera-info-manager ros-humble-rtabmap-ros ros-humble-rqt-tf-tree ros-humble-turtlebot3-gazebo ros-humble-turtlebot3-description ros-humble-turtlebot3-navigation2 ros-humble-joint-state-publisher-gui
 
 # protobuf
 sudo apt install libprotobuf-dev protobuf-compiler python3-protobuf
 
-# python dependencies
+# python 依赖
 sudo apt install python3-pip portaudio19-dev
 
-# nodejs dependencies
+# nodejs 依赖
 sudo apt install nodejs npm
 
-# audio_utils packages
+# audio_utils 软件包
 sudo apt install cmake build-essential gfortran texinfo libasound2-dev libpulse-dev 'libgfortran-*-dev'
 
-# odas_ros packages
+# odas_ros 软件包
 sudo apt install libfftw3-dev libconfig-dev
 
-# gstreamer for hardware acceleration
+# 硬件加速的 gstreamer
 sudo apt install libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev libgstreamer-plugins-good1.0-dev libgstreamer-plugins-bad1.0-dev gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-plugins-bad gstreamer1.0-plugins-ugly gstreamer1.0-libav gstreamer1.0-tools
 
-# qt submodules
+# qt 子模块
 sudo apt install libqt5charts5-dev
 ```
 
-## Installation
+## 安装
 
-### 1 - Create a colcon workspace (if not already done)
+### 1 - 创建 colcon 工作空间（如果尚未创建）
 
 ```bash
-# Create the workspace
+# 创建工作空间
 mkdir -p ~/teleop_ws/src
 ```
 
-### 2 - Get all the required ROS packages
+### 2 - 获取所有必需的 ROS 软件包
 
 ```bash
 cd ~/teleop_ws/src
@@ -96,7 +96,7 @@ git clone https://github.com/introlab/odas_ros.git --recurse-submodules
 git clone https://github.com/introlab/opentera-webrtc-ros.git --recurse-submodules
 ```
 
-### 3 - Install the Python requirements
+### 3 - 安装 Python 依赖
 
 ```bash
 cd ~/teleop_ws/src/opentera-webrtc-ros/opentera_client_ros
@@ -107,19 +107,19 @@ cd ~/teleop_ws/src/opentera-webrtc-ros/opentera_webrtc_ros/opentera-webrtc
 python3 -m pip install -r requirements.txt
 ```
 
-### 4 - Build all the ROS packages
+### 4 - 构建所有 ROS 软件包
 
 ```bash
 cd ~/teleop_ws
 colcon build --symlink-install --cmake-args -DPYTHON_EXECUTABLE=/usr/bin/python3 -DCMAKE_BUILD_TYPE=Debug --no-warn-unused-cli
 ```
 
-## Running the demos
+## 运行演示
 
-Please see the [opentera_webrtc_demos package.](opentera_webrtc_demos/README.md)
+请参阅 [opentera_webrtc_demos 软件包](opentera_webrtc_demos/README.md)。
 
-## Sponsor
+## 赞助
 
 ![IntRoLab](https://introlab.3it.usherbrooke.ca/IntRoLab.png)
 
-[IntRoLab - Intelligent / Interactive / Integrated / Interdisciplinary Robot Lab](https://introlab.3it.usherbrooke.ca)
+[IntRoLab - 智能 / 交互 / 集成 / 跨学科机器人实验室](https://introlab.3it.usherbrooke.ca)
