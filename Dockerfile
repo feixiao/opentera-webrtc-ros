@@ -27,6 +27,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     wget curl git ca-certificates gnupg \
     && rm -rf /var/lib/apt/lists/*
 
+# 安装 opentera-webrtc 编译依赖
+RUN pip3 install pybind11-stubgen
+
 # 安装 opentera-webrtc 信令服务器和前端工具
 RUN git clone --recursive https://github.com/introlab/opentera-webrtc.git /tmp/opentera-webrtc \
     && cd /tmp/opentera-webrtc \
@@ -47,16 +50,6 @@ COPY turtlebot3_beam_description/ /workspace/src/turtlebot3_beam_description/
 COPY opentera_webrtc_robot_gui/ /workspace/src/opentera_webrtc_robot_gui/
 COPY opentera_client_ros/ /workspace/src/opentera_client_ros/
 COPY opentera_protobuf_messages/ /workspace/src/opentera_protobuf_messages/
-
-# 本地打包 opentera-webrtc-web-client 并安装前端依赖（避免 gitpkg.now.sh 402 失败）
-RUN cp -r /workspace/src/opentera_webrtc_ros/opentera-webrtc/opentera-webrtc-web-client /tmp/wc \
-    && cd /tmp/wc \
-    && npm install --no-audit --no-fund \
-    && node -e 'const fs=require("fs");const p=JSON.parse(fs.readFileSync("package.json","utf8"));p.main="lib/openteraWebrtcWebClient.js";fs.writeFileSync("package.json",JSON.stringify(p,null,2)+"\n");' \
-    && npm pack \
-    && cd /workspace/src/opentera_webrtc_demos/opentera-webrtc-teleop-frontend/teleop-vue \
-    && npm install @smartweb/vue-flash-message@1.0.0-alpha.12 /tmp/wc/opentera-webrtc-web-client-1.0.0.tgz --no-audit --no-fund \
-    && rm -rf /tmp/wc
 
 # 构建工作空间
 WORKDIR /workspace
