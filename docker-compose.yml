@@ -1,0 +1,52 @@
+version: "3.8"
+
+services:
+  # 信令服务器 + WebRTC 演示（单机 Standalone 模式）
+  demo:
+    build: .
+    privileged: true
+    ports:
+      - "8080:8080"
+    environment:
+      - DISPLAY=${DISPLAY:-:0}
+      - XAUTHORITY=${XAUTHORITY:-/tmp/.X11-unix/X0}
+    volumes:
+      - .:/workspace:cached
+      - /tmp/.X11-unix:/tmp/.X11-unix
+    # 运行 Standalone 演示
+    command: >
+      ros2 launch opentera_webrtc_demos demo.launch.xml is_stand_alone:=true
+      rviz:=true gazebo_gui:=true
+
+  # 仅运行信令服务器
+  signaling:
+    build: .
+    ports:
+      - "8080:8080"
+    command: >
+      ros2 launch opentera_webrtc_demos opentera_signaling_server.launch.xml
+
+  # 在线模式（机器人侧，连接到远程信令服务器）
+  robot:
+    build: .
+    privileged: true
+    environment:
+      - DISPLAY=${DISPLAY:-:0}
+    volumes:
+      - .:/workspace:cached
+      - /tmp/.X11-unix:/tmp/.X11-unix
+    # 修改 <服务器IP> 为你的信令服务器地址
+    command: >
+      ros2 launch opentera_webrtc_demos demo.launch.xml is_stand_alone:=false
+      signaling_server_hostname:=<服务器IP>
+
+  # 离线模式（只用摄像头，无需 Gazebo 仿真）
+  offline:
+    build: .
+    environment:
+      - DISPLAY=${DISPLAY:-:0}
+    volumes:
+      - .:/workspace:cached
+      - /tmp/.X11-unix:/tmp/.X11-unix
+    command: >
+      ros2 launch opentera_webrtc_demos demo_offline.launch.xml is_stand_alone:=true
