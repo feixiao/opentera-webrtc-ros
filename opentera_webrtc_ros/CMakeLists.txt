@@ -33,9 +33,7 @@ find_package(std_msgs REQUIRED)
 find_package(std_srvs REQUIRED)
 find_package(sensor_msgs REQUIRED)
 find_package(geometry_msgs REQUIRED)
-find_package(audio_utils_msgs REQUIRED)
 find_package(opentera_webrtc_ros_msgs REQUIRED)
-find_package(map_image_generator REQUIRED)
 
 find_package(cv_bridge REQUIRED)
 
@@ -135,14 +133,12 @@ add_executable(${PROJECT_NAME}_topic_streamer
 )
 ament_target_dependencies(${PROJECT_NAME}_topic_streamer
     rclcpp
-    map_image_generator
     opentera_webrtc_ros_msgs
     cv_bridge
     std_msgs
     std_srvs
     sensor_msgs
     geometry_msgs
-    audio_utils_msgs
 )
 target_link_libraries(${PROJECT_NAME}_topic_streamer
     ${opentera_webrtc_native_client_libs}
@@ -157,14 +153,12 @@ add_executable(${PROJECT_NAME}_data_channel_bridge
 )
 ament_target_dependencies(${PROJECT_NAME}_data_channel_bridge
     rclcpp
-    map_image_generator
     opentera_webrtc_ros_msgs
     cv_bridge
     std_msgs
     std_srvs
     sensor_msgs
     geometry_msgs
-    audio_utils_msgs
 )
 target_link_libraries(${PROJECT_NAME}_data_channel_bridge
     ${opentera_webrtc_native_client_libs}
@@ -178,14 +172,12 @@ add_executable(${PROJECT_NAME}_json_data_handler
 )
 ament_target_dependencies(${PROJECT_NAME}_json_data_handler
     rclcpp
-    map_image_generator
     opentera_webrtc_ros_msgs
     cv_bridge
     std_msgs
     std_srvs
     sensor_msgs
     geometry_msgs
-    audio_utils_msgs
 )
 set_target_properties(${PROJECT_NAME}_json_data_handler PROPERTIES OUTPUT_NAME json_data_handler PREFIX "")
 install(TARGETS ${PROJECT_NAME}_json_data_handler DESTINATION lib/${PROJECT_NAME})

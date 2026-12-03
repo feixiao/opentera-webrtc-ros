@@ -6,7 +6,6 @@
 #include <opentera_webrtc_ros_msgs/msg/peer_image.hpp>
 #include <opentera_webrtc_ros_msgs/msg/peer_audio.hpp>
 #include <opentera_webrtc_ros_msgs/msg/peer_status.hpp>
-#include <audio_utils_msgs/msg/audio_frame.hpp>
 #include <opentera_webrtc_ros/RosNodeParameters.h>
 #include <vector>
 
@@ -124,7 +123,7 @@ void RosStreamBridge::init(
             m_audioPublisher = this->create_publisher<opentera_webrtc_ros_msgs::msg::PeerAudio>(
                 "webrtc_audio",
                 m_nodeParameters.audioQueueSize());
-            m_mixedAudioPublisher = this->create_publisher<audio_utils_msgs::msg::AudioFrame>(
+            m_mixedAudioPublisher = this->create_publisher<std_msgs::msg::ByteMultiArray>(
                 "audio_mixed",
                 m_nodeParameters.audioQueueSize());
 
@@ -192,13 +191,23 @@ void RosStreamBridge::onJoinSessionEvents(const std::vector<opentera_webrtc_ros_
     // Should disconnect
     disconnect();
 
-    RCLCPP_INFO_STREAM(this->get_logger(), " onJoinSessionEvents " << events[0].session_url);
-
-    // TODO: Handle each item of the vector
-    init(
-        RosSignalingServerConfiguration::fromUrl(m_nodeParameters, events[0].session_url),
-        RosVideoStreamConfiguration::fromRosParam(m_nodeParameters));
-    connect();
+    std::string lastSessionUrl;
+    for (const auto& event : events)
+    {
+        RCLCPP_INFO_STREAM(this->get_logger(), " onJoinSessionEvents " << event.session_url);
+        if (event.session_url != lastSessionUrl)
+        {
+            lastSessionUrl = event.session_url;
+            init(
+                RosSignalingServerConfiguration::fromUrl(m_nodeParameters, event.session_url),
+                RosVideoStreamConfiguration::fromRosParam(m_nodeParameters));
+            connect();
+        }
+        else
+        {
+            RCLCPP_WARN(this->get_logger(), "Skipping duplicate session URL in events vector");
+        }
+    }
 }
 
 void RosStreamBridge::onStopSessionEvents(const std::vector<opentera_webrtc_ros_msgs::msg::StopSessionEvent>& events)
@@ -214,10 +223,10 @@ void RosStreamBridge::onSignalingConnectionOpened()
     if (m_canSendAudioStream)
     {
         // Audio
-        m_audioSubscriber = this->create_subscription<audio_utils_msgs::msg::AudioFrame>(
+        m_audioSubscriber = this->create_subscription<std_msgs::msg::ByteMultiArray>(
             "audio_in",
             m_nodeParameters.audioQueueSize(),
-            bind_this<audio_utils_msgs::msg::AudioFrame>(this, &RosStreamBridge::audioCallback));
+            bind_this<std_msgs::msg::ByteMultiArray>(this, &RosStreamBridge::audioCallback));
     }
 
     if (m_canSendVideoStream)
@@ -281,7 +290,7 @@ void RosStreamBridge::onAudioFrameReceived(
     size_t numberOfChannels,
     size_t numberOfFrames)
 {
-    audio_utils_msgs::msg::AudioFrame frame =
+    std_msgs::msg::ByteMultiArray frame =
         createAudioFrame(audioData, bitsPerSample, sampleRate, numberOfChannels, numberOfFrames);
     publishPeerFrame(*m_audioPublisher, client, frame);
 }
@@ -305,27 +314,21 @@ void RosStreamBridge::onMixedAudioFrameReceived(
         createAudioFrame(audioData, bitsPerSample, sampleRate, numberOfChannels, numberOfFrames));
 }
 
-audio_utils_msgs::msg::AudioFrame RosStreamBridge::createAudioFrame(
+std_msgs::msg::ByteMultiArray RosStreamBridge::createAudioFrame(
     const void* audioData,
     int bitsPerSample,
     int sampleRate,
     size_t numberOfChannels,
     size_t numberOfFrames)
 {
-    audio_utils_msgs::msg::AudioFrame frame;
-    frame.format = "signed_" + std::to_string(bitsPerSample);
-    frame.channel_count = numberOfChannels;
-    frame.sampling_frequency = sampleRate;
-    frame.frame_sample_count = numberOfFrames;
-
+    std_msgs::msg::ByteMultiArray frame;
     const auto* buffer = reinterpret_cast<const uint8_t*>(audioData);
     size_t bufferSize = numberOfChannels * numberOfFrames * bitsPerSample / 8;
-    frame.data = std::vector<uint8_t>(buffer, buffer + bufferSize);
-
+    frame.data.resize(bufferSize);
+    std::memcpy(frame.data.data(), buffer, bufferSize);
     return frame;
 }
-
-void RosStreamBridge::audioCallback(const audio_utils_msgs::msg::AudioFrame::ConstSharedPtr& msg)
+void RosStreamBridge::audioCallback(const std_msgs::msg::ByteMultiArray::ConstSharedPtr& msg)
 {
     if (m_audioSource)
     {

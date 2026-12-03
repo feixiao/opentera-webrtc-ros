@@ -30,21 +30,10 @@ RosAudioSource::RosAudioSource(
 {
 }
 
-void RosAudioSource::sendFrame(const audio_utils_msgs::msg::AudioFrame::ConstSharedPtr& msg)
+void RosAudioSource::sendFrame(const std_msgs::msg::ByteMultiArray::ConstSharedPtr& msg)
 {
-    // Checking if frame fits default configuration and send frame
-    if (msg->channel_count == 1 && msg->sampling_frequency == 48000 && msg->format == "signed_16")
-    {
-        // ROS_INFO("Frame size %i", msg->frame_sample_count);
-        AudioSource::sendFrame(msg->data.data(), msg->frame_sample_count);
-    }
-    else
-    {
-        RCLCPP_ERROR(
-            m_node.get_logger(),
-            "Invalid audio frame (channel_count=%i, sampling_frequency=%i, format=%s)",
-            msg->channel_count,
-            msg->sampling_frequency,
-            msg->format.c_str());
+    // Assumes 16-bit samples, send raw audio data
+    if (msg->data.size() >= 2) {
+        AudioSource::sendFrame(msg->data.data(), msg->data.size());
     }
 }

@@ -469,8 +469,9 @@ namespace opentera
     template<typename T>
     bool RosWebRTCBridge<T>::callAcceptor(const Client& client)
     {
-        (void)client;
-        // TODO
+        RCLCPP_INFO_STREAM(
+            this->get_logger(),
+            " --> Signaling callAcceptor: " << "id: " << client.id() << ", name: " << client.name());
         return true;
     }
 
@@ -482,8 +483,9 @@ namespace opentera
     template<typename T>
     void RosWebRTCBridge<T>::onCallRejected(const Client& client)
     {
-        (void)client;
-        // TODO
+        RCLCPP_WARN_STREAM(
+            this->get_logger(),
+            " --> Signaling on call rejected: " << "id: " << client.id() << ", name: " << client.name());
     }
 
     /**

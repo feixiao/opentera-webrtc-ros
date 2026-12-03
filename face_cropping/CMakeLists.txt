@@ -113,7 +113,7 @@ elseif(${CMAKE_HOST_SYSTEM_PROCESSOR} MATCHES "x86_64")
     find_package(Torch REQUIRED)
     set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${TORCH_CXX_FLAGS}")
 
-    add_subdirectory(${CMAKE_BINARY_DIR}/torchvision/vision-0.14.1 torchvision SYSTEM)
+    add_subdirectory(${CMAKE_BINARY_DIR}/torchvision/vision-0.14.1 torchvision)
     include_directories(SYSTEM ${CMAKE_BINARY_DIR}/torchvision/vision-0.14.1/)
     set(TORCHVISION_LIBRARIES torchvision)
     add_compile_definitions(TORCHVISION_CSRC_INCLUDE)

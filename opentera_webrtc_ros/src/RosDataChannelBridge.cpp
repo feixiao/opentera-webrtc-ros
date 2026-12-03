@@ -98,7 +98,6 @@ void RosDataChannelBridge::initDataChannelCallback()
         [&](const Client& client, const std::string& data)
         {
             opentera_webrtc_ros_msgs::msg::PeerData msg;
-            // TODO PeerData should have a json string sent by client.data()
             msg.data = data;
 
             msg.sender.id = client.id();

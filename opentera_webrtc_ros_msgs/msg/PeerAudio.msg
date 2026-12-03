@@ -1,2 +1,2 @@
 Peer sender
-audio_utils_msgs/AudioFrame frame
+std_msgs/ByteMultiArray frame
