@@ -32,5 +32,18 @@
 *.app
 
 # Compiled Python
-__pycache__
+__pycache__/
 *.pyc
+*.pyo
+
+# ROS2 / Colcon build artifacts
+/build/
+/install/
+/log/
+/src/
+Testing/
+test_results/
+*.xunit.xml
+
+# Node
+node_modules/

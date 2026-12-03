@@ -4,6 +4,7 @@ services:
   # 信令服务器 + WebRTC 演示（单机 Standalone 模式）
   demo:
     build: .
+    platform: linux/amd64
     privileged: true
     ports:
       - "8080:8080"
@@ -11,7 +12,6 @@ services:
       - DISPLAY=${DISPLAY:-:0}
       - XAUTHORITY=${XAUTHORITY:-/tmp/.X11-unix/X0}
     volumes:
-      - .:/workspace:cached
       - /tmp/.X11-unix:/tmp/.X11-unix
     # 运行 Standalone 演示
     command: >
@@ -21,6 +21,7 @@ services:
   # 仅运行信令服务器
   signaling:
     build: .
+    platform: linux/amd64
     ports:
       - "8080:8080"
     command: >
@@ -29,11 +30,11 @@ services:
   # 在线模式（机器人侧，连接到远程信令服务器）
   robot:
     build: .
+    platform: linux/amd64
     privileged: true
     environment:
       - DISPLAY=${DISPLAY:-:0}
     volumes:
-      - .:/workspace:cached
       - /tmp/.X11-unix:/tmp/.X11-unix
     # 修改 <服务器IP> 为你的信令服务器地址
     command: >
@@ -43,10 +44,10 @@ services:
   # 离线模式（只用摄像头，无需 Gazebo 仿真）
   offline:
     build: .
+    platform: linux/amd64
     environment:
       - DISPLAY=${DISPLAY:-:0}
     volumes:
-      - .:/workspace:cached
       - /tmp/.X11-unix:/tmp/.X11-unix
     command: >
       ros2 launch opentera_webrtc_demos demo_offline.launch.xml is_stand_alone:=true
