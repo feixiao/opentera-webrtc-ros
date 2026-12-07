@@ -45,10 +45,14 @@ RUN pip3 install --no-cache-dir \
     pyaudio \
     numpy \
     ruamel.yaml \
-    PyQt5
-# 创建 ROS 工作空间
-RUN mkdir -p /workspace/src
+    PyQt5 \
+    transforms3d
 
+# 创建 ROS 工作空间并拉取外部 ROS 依赖（audio_utils_msgs 与 odas_ros，供 map_image_generator 使用）
+RUN mkdir -p /workspace/src \
+    && git clone --depth 1 --branch ros2 https://github.com/introlab/audio_utils.git /workspace/src/audio_utils \
+    && rm -rf /workspace/src/audio_utils/audio_utils \
+    && git clone --depth 1 --branch ros2 --recurse-submodules https://github.com/introlab/odas_ros.git /workspace/src/odas_ros
 # 复制 ROS 包
 COPY opentera_webrtc_demos/ /workspace/src/opentera_webrtc_demos/
 COPY opentera_webrtc_ros/ /workspace/src/opentera_webrtc_ros/
@@ -58,6 +62,7 @@ COPY turtlebot3_beam_description/ /workspace/src/turtlebot3_beam_description/
 COPY opentera_webrtc_robot_gui/ /workspace/src/opentera_webrtc_robot_gui/
 COPY opentera_client_ros/ /workspace/src/opentera_client_ros/
 COPY opentera_protobuf_messages/ /workspace/src/opentera_protobuf_messages/
+COPY map_image_generator/ /workspace/src/map_image_generator/
 
 # 本地打包 opentera-webrtc-web-client 并安装前端依赖（避免 gitpkg.now.sh 402 失败）
 RUN rm -rf /workspace/src/opentera_webrtc_demos/opentera-webrtc-teleop-frontend/teleop-vue/node_modules \
