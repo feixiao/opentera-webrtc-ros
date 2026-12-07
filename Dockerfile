@@ -64,9 +64,9 @@ COPY opentera_client_ros/ /workspace/src/opentera_client_ros/
 COPY opentera_protobuf_messages/ /workspace/src/opentera_protobuf_messages/
 COPY map_image_generator/ /workspace/src/map_image_generator/
 
-# 本地打包 opentera-webrtc-web-client 并安装前端依赖（避免 gitpkg.now.sh 402 失败）
-RUN rm -rf /workspace/src/opentera_webrtc_demos/opentera-webrtc-teleop-frontend/teleop-vue/node_modules \
-    && cp -r /workspace/src/opentera_webrtc_ros/opentera-webrtc/opentera-webrtc-web-client /tmp/wc \
+# 应用前端无摄像头降级补丁，并本地打包 opentera-webrtc-web-client 安装依赖（避免 gitpkg.now.sh 402 失败）
+RUN patch -d /workspace/src/opentera_webrtc_demos/opentera-webrtc-teleop-frontend -p1 < /workspace/src/opentera_webrtc_demos/teleop-vue-no-camera.patch \
+    && rm -rf /workspace/src/opentera_webrtc_demos/opentera-webrtc-teleop-frontend/teleop-vue/node_modules \
     && cd /tmp/wc \
     && npm install --no-audit --no-fund \
     && node -e 'const fs=require("fs");const p=JSON.parse(fs.readFileSync("package.json","utf8"));p.main="lib/openteraWebrtcWebClient.js";fs.writeFileSync("package.json",JSON.stringify(p,null,2)+"\n");' \

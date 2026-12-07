@@ -1,0 +1,113 @@
+diff --git a/teleop-vue/src/store/modules/opentera/streamClientStore.ts b/teleop-vue/src/store/modules/opentera/streamClientStore.ts
+index ee57c1b..ce400c9 100644
+--- a/teleop-vue/src/store/modules/opentera/streamClientStore.ts
++++ b/teleop-vue/src/store/modules/opentera/streamClientStore.ts
+@@ -46,19 +46,30 @@ export class StreamClientStore extends SignalingClientStore {
+     return {
+       ...super.mutations(),
+ 
+-      setLocalStream(state: StreamClientState, payload: MediaStream) {
++      setLocalStream(
++        state: StreamClientState,
++        payload: MediaStream | undefined
++      ) {
++        if (!payload) {
++          state.localStream = null;
++          return;
++        }
+         const videoTracks = payload.getVideoTracks();
+-
+-        const destination = audioContext.createMediaStreamDestination();
+-        const mic = audioContext.createMediaStreamSource(payload);
+-        mic.connect(micGain);
+-        micGain.connect(destination);
+-        const controlledStream = destination.stream;
+-        for (const videoTrack of videoTracks) {
+-          controlledStream.addTrack(videoTrack);
++        const audioTracks = payload.getAudioTracks();
++
++        if (audioTracks.length > 0) {
++          const destination = audioContext.createMediaStreamDestination();
++          const mic = audioContext.createMediaStreamSource(payload);
++          mic.connect(micGain);
++          micGain.connect(destination);
++          const controlledStream = destination.stream;
++          for (const videoTrack of videoTracks) {
++            controlledStream.addTrack(videoTrack);
++          }
++          state.localStream = controlledStream;
++        } else {
++          state.localStream = payload;
+         }
+-
+-        state.localStream = controlledStream;
+       },
+ 
+       addClientInCall(state: StreamClientState, payload: Client) {
+@@ -103,8 +114,10 @@ export class StreamClientStore extends SignalingClientStore {
+     context.commit("setInitPendingState", true);
+ 
+     if (this.canSendStream) {
+-      // Commented to allow videoconf to connect without a local feed
+-      context.commit("setLocalStream", await fetchLocalStream());
++      const localStream = await fetchLocalStream();
++      if (localStream) {
++        context.commit("setLocalStream", localStream);
++      }
+     }
+ 
+     const signalingServerConfiguration = initSignalingServerConfiguration(
+diff --git a/teleop-vue/src/store/modules/opentera/utils.ts b/teleop-vue/src/store/modules/opentera/utils.ts
+index abbac7d..ddcaf65 100644
+--- a/teleop-vue/src/store/modules/opentera/utils.ts
++++ b/teleop-vue/src/store/modules/opentera/utils.ts
+@@ -2,23 +2,33 @@
+ 
+ import { getBasePath, getOrigin } from "@/config/location";
+ 
+-export function fetchLocalStream(constraint?: MediaStreamConstraints) {
+-  return new Promise<MediaStream | undefined>((resolve) => {
+-    if (!constraint) constraint = { video: true, audio: true };
++export async function fetchLocalStream(
++  constraint?: MediaStreamConstraints
++): Promise<MediaStream | undefined> {
++  if (!navigator?.mediaDevices?.getUserMedia) {
++    return undefined;
++  }
++
++  const candidates: MediaStreamConstraints[] = constraint
++    ? [constraint]
++    : [
++        { video: true, audio: true },
++        { video: false, audio: true },
++        { video: true, audio: false },
++      ];
++
++  for (const c of candidates) {
++    try {
++      return await navigator.mediaDevices.getUserMedia(c);
++    } catch (err) {
++      if (process.env.NODE_ENV != "production") {
++        // eslint-disable-next-line no-console
++        console.warn("getUserMedia failed for", c, err);
++      }
++    }
++  }
+ 
+-    navigator.mediaDevices
+-      .getUserMedia(constraint)
+-      .then((stream: MediaStream): void => resolve(stream))
+-      .catch((err: DOMException): void => {
+-        if(process.env.NODE_ENV != "production")
+-        {
+-          // eslint-disable-next-line no-console
+-          console.log(err);
+-        }
+-        alert("Can't access default media (Camera nor mic)");
+-        resolve(undefined);
+-      });
+-  });
++  return undefined;
+ }
+ 
+ export function copyAttribute<T, K extends keyof T>(obj1: T, obj2: T, key: K) {
