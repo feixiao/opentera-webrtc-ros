@@ -27,17 +27,25 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     wget curl git ca-certificates gnupg \
     && rm -rf /var/lib/apt/lists/*
 
-# 安装 opentera-webrtc 编译依赖
-RUN pip3 install pybind11-stubgen
+# 安装 Node.js 16（Ubuntu 22.04 默认 v12 与 opentera-webrtc-web-client 的 webpack 5 不兼容）
+RUN ARCH=$(uname -m) && case "$ARCH" in \
+        x86_64) NODE_ARCH=x64 ;; \
+        aarch64) NODE_ARCH=arm64 ;; \
+        *) echo "Unsupported arch: $ARCH" && exit 1 ;; \
+    esac \
+    && curl -fsSL "https://nodejs.org/dist/v16.20.2/node-v16.20.2-linux-${NODE_ARCH}.tar.xz" \
+    | tar -xJ -C /usr/local --strip-components=1
 
-# 安装 opentera-webrtc 信令服务器和前端工具
-RUN git clone --recursive https://github.com/introlab/opentera-webrtc.git /tmp/opentera-webrtc \
-    && cd /tmp/opentera-webrtc \
-    && mkdir -p build && cd build \
-    && cmake -DPYTHON_EXECUTABLE=/usr/bin/python3 -DCMAKE_BUILD_TYPE=Release .. \
-    && make -j$(nproc) install \
-    && rm -rf /tmp/opentera-webrtc
-
+# 安装 opentera-webrtc 编译与运行时 Python 依赖
+RUN pip3 install --no-cache-dir \
+    pybind11-stubgen==0.12.0 \
+    build==0.10.0 \
+    aiohttp==3.9.4 \
+    aiohttp_index==0.1 \
+    pyaudio \
+    numpy \
+    ruamel.yaml \
+    PyQt5
 # 创建 ROS 工作空间
 RUN mkdir -p /workspace/src
 
@@ -51,13 +59,27 @@ COPY opentera_webrtc_robot_gui/ /workspace/src/opentera_webrtc_robot_gui/
 COPY opentera_client_ros/ /workspace/src/opentera_client_ros/
 COPY opentera_protobuf_messages/ /workspace/src/opentera_protobuf_messages/
 
-# 构建工作空间
+# 本地打包 opentera-webrtc-web-client 并安装前端依赖（避免 gitpkg.now.sh 402 失败）
+RUN rm -rf /workspace/src/opentera_webrtc_demos/opentera-webrtc-teleop-frontend/teleop-vue/node_modules \
+    && cp -r /workspace/src/opentera_webrtc_ros/opentera-webrtc/opentera-webrtc-web-client /tmp/wc \
+    && cd /tmp/wc \
+    && npm install --no-audit --no-fund \
+    && node -e 'const fs=require("fs");const p=JSON.parse(fs.readFileSync("package.json","utf8"));p.main="lib/openteraWebrtcWebClient.js";fs.writeFileSync("package.json",JSON.stringify(p,null,2)+"\n");' \
+    && npm pack \
+    && cd /workspace/src/opentera_webrtc_demos/opentera-webrtc-teleop-frontend/teleop-vue \
+    && npm install @smartweb/vue-flash-message@1.0.0-alpha.12 /tmp/wc/opentera-webrtc-web-client-1.0.0.tgz --no-audit --no-fund
+
+# 构建工作空间并全局安装生成的 opentera_webrtc Python 包（含 opentera-signaling-server）
 WORKDIR /workspace
-RUN colcon build --symlink-install --cmake-args \
+RUN bash -c 'set -e; \
+    source /opt/ros/humble/setup.bash; \
+    MAKEFLAGS=-j2 colcon build --executor sequential --symlink-install --cmake-args \
         -DPYTHON_EXECUTABLE=/usr/bin/python3 \
         -DCMAKE_BUILD_TYPE=Release \
         -DCMAKE_INTERPROCEDURAL_OPTIMIZATION=OFF \
-        --no-warn-unused-cli 2>&1 | tail -20
+        --no-warn-unused-cli; \
+    find /workspace/build/opentera_webrtc_ros -path "*/dist/*.whl" -exec pip3 install --no-deps --no-index --no-cache-dir {} +; \
+    rm -rf /tmp/wc'
 
 # 创建启动脚本
 RUN echo '#!/bin/bash\nsource /workspace/install/setup.bash\nexec "$@"' > /entrypoint.sh \
