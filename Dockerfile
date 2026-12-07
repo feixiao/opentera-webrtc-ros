@@ -38,6 +38,7 @@ RUN ARCH=$(uname -m) && case "$ARCH" in \
 
 # 安装 opentera-webrtc 编译与运行时 Python 依赖
 RUN pip3 install --no-cache-dir \
+    sphinx==6.1.3 \
     pybind11-stubgen==0.12.0 \
     build==0.10.0 \
     aiohttp==3.9.4 \
@@ -67,6 +68,7 @@ COPY map_image_generator/ /workspace/src/map_image_generator/
 # 应用前端无摄像头降级补丁，并本地打包 opentera-webrtc-web-client 安装依赖（避免 gitpkg.now.sh 402 失败）
 RUN patch -d /workspace/src/opentera_webrtc_demos/opentera-webrtc-teleop-frontend -p1 < /workspace/src/opentera_webrtc_demos/teleop-vue-no-camera.patch \
     && rm -rf /workspace/src/opentera_webrtc_demos/opentera-webrtc-teleop-frontend/teleop-vue/node_modules \
+    && cp -r /workspace/src/opentera_webrtc_ros/opentera-webrtc/opentera-webrtc-web-client /tmp/wc \
     && cd /tmp/wc \
     && npm install --no-audit --no-fund \
     && node -e 'const fs=require("fs");const p=JSON.parse(fs.readFileSync("package.json","utf8"));p.main="lib/openteraWebrtcWebClient.js";fs.writeFileSync("package.json",JSON.stringify(p,null,2)+"\n");' \
